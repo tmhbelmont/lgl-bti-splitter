@@ -3,7 +3,7 @@
  * Plugin Name: LGL BTI Gift Splitter
  * Plugin URI:  https://carlmontacademicfoundation.org
  * Description: For each CAF Unrestricted gift with a BTI allocation percentage, creates or updates a corresponding split gift in the CAF BTI Split Fund. Idempotent — safe to run repeatedly.
- * Version:     1.0.0
+ * Version:     1.0.1
  * Author:      Carlmont Academic Foundation
  * License:     GPL-2.0+
  * Text Domain: lgl-bti-splitter

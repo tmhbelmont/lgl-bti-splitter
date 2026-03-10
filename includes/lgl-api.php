@@ -47,15 +47,29 @@ function lgl_bti_api_request( $url, $method = 'GET', $data = null ) {
         error_log( 'LGL BTI API ' . $method . ' ' . $url . ( $data ? ' ' . json_encode( $data ) : '' ) );
     }
 
-    $response = wp_remote_request( $url, $args );
+    // Retry up to 3 times on 429 with exponential backoff
+    $max_retries = 3;
+    $attempt     = 0;
 
-    if ( is_wp_error( $response ) ) {
-        error_log( 'LGL BTI WP_Error: ' . $response->get_error_message() );
-        return array( 'error' => $response->get_error_message(), 'status_code' => 0 );
-    }
+    do {
+        $response = wp_remote_request( $url, $args );
 
-    $status = wp_remote_retrieve_response_code( $response );
-    $body   = wp_remote_retrieve_body( $response );
+        if ( is_wp_error( $response ) ) {
+            error_log( 'LGL BTI WP_Error: ' . $response->get_error_message() );
+            return array( 'error' => $response->get_error_message(), 'status_code' => 0 );
+        }
+
+        $status = wp_remote_retrieve_response_code( $response );
+        $body   = wp_remote_retrieve_body( $response );
+
+        if ( $status === 429 ) {
+            $attempt++;
+            $wait = 2 ** $attempt; // 2s, 4s, 8s
+            error_log( 'LGL BTI API 429 rate limit — waiting ' . $wait . 's before retry ' . $attempt . '/' . $max_retries );
+            sleep( $wait );
+        }
+
+    } while ( $status === 429 && $attempt < $max_retries );
 
     if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
         error_log( 'LGL BTI API response ' . $status );
