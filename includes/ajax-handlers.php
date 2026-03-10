@@ -252,7 +252,8 @@ function lgl_bti_split_gifts_handler() {
 
             if ( ! $resp || isset( $resp['error'] ) ) {
                 delete_transient( $running_key );
-                wp_send_json_error( 'Gift search failed at offset ' . $offset . ': ' . ( $resp['error'] ?? 'no response' ) );
+                $detail = ( $resp['error'] ?? 'no response' ) . ' | body: ' . ( $resp['body'] ?? 'none' ) . ' | url: ' . $url;
+                wp_send_json_error( 'Gift search failed at offset ' . $offset . ': ' . $detail );
             }
 
             $items     = $resp['items'] ?? array();
